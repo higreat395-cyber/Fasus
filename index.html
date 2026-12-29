@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fasus</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><meta name="theme-color" content="#10122b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;600&display=swap">
+<style>
+/* layout: full-screen snap feed, floating action column, bottom bar, comment sheet */
+:root{color-scheme:dark;--ink:#10122b;--panel:#1b1e42;--text:#fff;--dim:#c3c6e6;--mango:#ffb703;--teal:#2ee6c5;--d:"Baloo Da 2",sans-serif;--b:"Hind Siliguri",sans-serif}
+html,body{height:100%}
+body{background:var(--ink);color:var(--text);font:16px/1.45 var(--b);overflow:hidden}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+header{position:absolute;top:8px;left:0;right:0;text-align:center;font:800 28px var(--d);z-index:2;pointer-events:none;text-shadow:0 2px 8px #0008}
+header b{color:var(--mango)}
+#feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.clip{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden}
+.clip video,.clip canvas{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.clip video{object-fit:contain}
+.meta{position:absolute;left:16px;right:84px;bottom:14px;text-shadow:0 1px 6px #000c;overflow-wrap:anywhere}
+.meta strong{font:800 18px var(--d);display:block}
+.side{position:absolute;right:10px;bottom:14px;display:flex;flex-direction:column;gap:12px}
+button{font:600 13px var(--b);color:var(--text);background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.side button{width:60px;display:flex;flex-direction:column;align-items:center}
+.side i{font-style:normal;font-size:24px;width:46px;height:46px;border-radius:50%;background:#10122bb0;display:grid;place-items:center}
+.side .on i{background:var(--mango);color:var(--ink)}
+nav{display:flex;justify-content:space-around;align-items:center;padding:8px;background:var(--ink)}
+nav button{font-size:14px;color:var(--dim);padding:6px 8px}
+nav button[aria-current]{color:var(--text)}
+nav .add{background:var(--mango);color:var(--ink);border-radius:14px;font:800 24px var(--d);padding:0 26px;box-shadow:-4px 0 0 var(--teal)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:70%;background:var(--panel);border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.list{overflow-y:auto;overflow-wrap:anywhere;min-height:60px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;font:16px var(--b);background:var(--ink);color:var(--text);border:1px solid #454a80;border-radius:10px;padding:10px}
+.go{background:var(--mango);color:var(--ink);border-radius:10px;padding:10px 16px}
+.empty{height:100%;display:grid;place-content:center;text-align:center;padding:24px;gap:12px}
+.prof{height:100%;overflow-y:auto;padding:64px 16px 16px;text-align:center;overflow-wrap:anywhere}
+.ava{width:88px;height:88px;border-radius:50%;margin:0 auto;background:var(--teal);color:var(--ink);display:grid;place-items:center;font:800 36px var(--d);object-fit:cover}
+.prof h2{margin:8px 0 0;font:800 22px var(--d)}
+.stats{display:flex;justify-content:center;gap:28px;margin:8px 0;color:var(--dim)}
+.stats b{display:block;color:var(--text);font-size:20px}
+.row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.grid button{padding:0;aspect-ratio:9/16;background:#000;position:relative;overflow:hidden}
+.grid video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.meta .who{font:800 18px var(--d);display:block;padding:0;text-align:left}
+textarea{width:100%;box-sizing:border-box;min-height:110px;font:13px/1.5 monospace;background:var(--ink);color:var(--text);border:1px solid #454a80;border-radius:10px;padding:10px}
+#panel{max-height:92%;overflow-y:auto}
+#panel>*{flex:none}
+.av{width:46px;height:46px;flex:none;border-radius:50%;background:var(--teal);color:var(--ink);display:grid;place-items:center;font:800 20px var(--d);object-fit:cover;border:2px solid #fff;box-sizing:border-box}
+.cm{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start}
+.cm>div{min-width:0}
+.cm .av{width:36px;height:36px;font-size:16px}
+header{display:flex;gap:4px;align-items:center;padding:0 10px;pointer-events:auto;font:inherit}
+header input{flex:1;min-width:0;background:#10122bb0;border-radius:20px;padding:8px 14px}
+header button{font:800 16px var(--d);color:var(--dim);padding:6px 6px;text-shadow:0 1px 6px #000c}
+header button[aria-current]{color:#fff;box-shadow:0 3px 0 var(--mango)}
+#results{position:absolute;top:58px;left:10px;right:10px;max-height:65%;overflow-y:auto;background:var(--panel);border-radius:14px;padding:8px;z-index:3;overflow-wrap:anywhere}
+#results button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;font-size:15px}
+#toast{position:absolute;left:50%;transform:translateX(-50%);top:56px;background:var(--panel);padding:8px 14px;border-radius:10px;z-index:4;width:max-content;max-width:90%}
+body{margin:0}[hidden]{display:none!important}*{box-sizing:border-box}
+</style></head><body>
+<div id="app">
+<header><input type="search" id="q" placeholder="সার্চ" aria-label="সার্চ"><button id="following">Following</button><button id="friend">Friend</button></header>
+<div id="results" hidden></div>
+<main id="feed"></main>
+<nav><button id="home" aria-current="page">হোম</button><button class="add" id="add" aria-label="ভিডিও যোগ করুন">+</button><button id="me">প্রোফাইল</button><button id="admin" hidden>অ্যাডমিন</button></nav>
+<div class="sheet" id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept="video/*" hidden>
+<input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),feed=$('#feed'),sheet=$('#sheet');
+let state={},mine=[],view='home',muted=true,db=null,timer;
+try{state=JSON.parse(localStorage.getItem('fasus'))||{}}catch(e){}
+let cloud=null,assets=null,me=null,people=[],ready=false,chain=Promise.resolve(),openId=null,refill=null,pid=null,start=null;
+const save=()=>{try{localStorage.setItem('fasus',JSON.stringify(state))}catch(e){}};
+const s=id=>state[id]||(state[id]={like:false,c:[]});
+const demos=[{id:'d1',title:'ডেমো: সূর্যোদয়',h:35},{id:'d2',title:'ডেমো: সমুদ্রের ঢেউ',h:190},{id:'d3',title:'ডেমো: রাতের আলো',h:280}];
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,2500)}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const okId=x=>typeof x==='string'&&(x.startsWith('https://res.cloudinary.com/')||/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//.test(x));
+const arr=x=>Array.isArray(x)?x:[];
+function shared(){return people.flatMap(p=>arr(p.videos).filter(v=>v&&okId(v.id)).map(v=>({id:v.id,title:String(v.title||''),url:v.id,by:String(p.name||'নাম নেই'),owner:p.uid,at:+v.at||0}))).sort((a,b)=>b.at-a.at)}
+const liked=id=>cloud?arr(me.likes).includes(id):s(id).like;
+const likeCount=id=>cloud?people.filter(p=>arr(p.likes).includes(id)).length:(s(id).like?1:0);
+const commentList=id=>cloud?people.flatMap(p=>arr(p.comments).filter(c=>c&&c.v===id).map(c=>({name:String(p.name||'নাম নেই'),photo:p.photo,t:String(c.t),at:+c.at||0}))).sort((a,b)=>a.at-b.at):s(id).c.map(t=>({name:state.name||'আমি',t}));
+const bn=n=>n.toLocaleString('bn-BD');
+function write(){ // one write at a time to my own document
+ if(!me.uid)return;
+ const mineDoc=people.find(p=>p.uid===me.uid);if(mineDoc)Object.assign(mineDoc,me);else people.push(me);
+ const {uid,...data}=me;const body=JSON.parse(JSON.stringify(data));
+ chain=chain.then(()=>cloud.doc('users/'+uid).set(body)).catch(()=>toast('সেভ হয়নি। লেখার অনুমতি আছে কিনা দেখুন।'));
+}
+let io,shown='';
+function render(keep){
+ if(view==='profile'){showProfile(keep);return}
+ const at=keep?Math.round(feed.scrollTop/(feed.clientHeight||1)):0,cur=keep&&feed.children[at]?feed.children[at].item:null;
+ const list=view==='home'?[...shared(),...mine,...demos]:view==='following'?shared().filter(v=>follows(me).includes(v.owner)):view==='friend'?shared().filter(v=>isFriend(v.owner)):videosOf(pid);
+ const key=view+pid+list.map(x=>x.id+x.by+((x.owner?people.find(p=>p.uid===x.owner):me)||{}).photo).join();
+ if(keep&&key===shown){feed.querySelectorAll('.clip').forEach(c=>c.paint&&c.paint());refill&&refill();return}
+ shown=key;if(!keep)closeSheet();feed.textContent='';io&&io.disconnect();
+ mark();
+ if(!list.length&&(view==='following'||view==='friend')){const d=el('div','empty');d.append(el('p','',view==='following'?'যাদের ফলো করবেন, তাদের ভিডিও এখানে দেখাবে।':'দুজন দুজনকে ফলো করলে বন্ধুর ভিডিও এখানে দেখাবে।'));feed.append(d);return}
+ if(!list.length){const d=el('div','empty');d.append(el('p','','এখনো কোনো ভিডিও নেই।'),Object.assign(el('button','go','ফোন থেকে ভিডিও যোগ করুন'),{onclick:()=>$('#file').click()}));feed.append(d);return}
+ io=new IntersectionObserver(es=>es.forEach(x=>{const v=x.target.querySelector('video');x.target.live=x.isIntersecting;if(v){if(x.isIntersecting){v.muted=muted;v.play().catch(()=>{})}else v.pause()}}),{root:feed,threshold:.6});
+ list.forEach(item=>{
+  const c=el('section','clip');c.item=item;
+  if(item.url){const v=el('video');v.src=item.url;v.loop=true;v.muted=true;v.playsInline=true;v.onclick=()=>{muted=!muted;v.muted=muted;v.play().catch(()=>{});toast(muted?'শব্দ বন্ধ':'শব্দ চালু')};c.append(v)}
+  else{const cv=el('canvas');cv.width=270;cv.height=480;c.append(cv);draw(cv,item.h,0)}
+  const m=el('div','meta');const who=el(item.url?'button':'strong','who',item.by||(item.url?'আমি (শুধু এই ফোনে)':'Fasus ডেমো'));if(item.url)who.onclick=()=>openProfile(item.owner||null);
+  m.append(who,el('span','',item.title));
+  const side=el('div','side');
+  const btn=(icon,label,fn)=>{const b=el('button');b.append(el('i','',icon),el('span','',label));b.onclick=()=>fn(b);side.append(b);return b};
+  const who2=item.owner?people.find(p=>p.uid===item.owner):item.url?(cloud?me:state):null;
+  const nm=item.url?String((who2&&who2.name)||'আমি'):'Fasus';
+  const pic=el('button');pic.setAttribute('aria-label','প্রোফাইল');pic.append(avatar(nm,who2&&who2.photo));if(item.url)pic.onclick=()=>openProfile(item.owner||null);side.append(pic);
+  btn('💬','কমেন্ট',()=>comments(item.id));
+  const like=btn('♥','লাইক',()=>{if(cloud){if(!needId())return;const l=arr(me.likes);me.likes=l.includes(item.id)?l.filter(x=>x!==item.id):[...l,item.id];write()}else{const o=s(item.id);o.like=!o.like;save()}c.paint()});
+  c.paint=()=>{const n=likeCount(item.id);like.classList.toggle('on',liked(item.id));like.lastChild.textContent=n?bn(n):'লাইক'};c.paint();
+  if(item.url&&(!item.owner||(me&&item.owner===me.uid))){let sure=false;btn('🗑','মুছুন',b=>{if(!sure){sure=true;b.lastChild.textContent='নিশ্চিত?';setTimeout(()=>{sure=false;b.lastChild.textContent='মুছুন'},3000);return}remove(item)})}
+  c.append(m,side);feed.append(c);io.observe(c);
+ });
+ const want=cur?cur.id:start;start=null;const i=list.findIndex(x=>x.id===want);feed.scrollTop=(i<0?0:i)*feed.clientHeight;
+}
+function draw(cv,h,t){const g=cv.getContext('2d'),w=270,H=480,bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,`hsl(${h} 60% 18%)`);bg.addColorStop(1,`hsl(${h+40} 75% 45%)`);g.fillStyle=bg;g.fillRect(0,0,w,H);
+ g.fillStyle=`hsl(${h+20} 95% 70%)`;g.beginPath();g.arc(135,170+Math.sin(t/900)*30,55,0,7);g.fill();
+ for(let i=0;i<3;i++){g.fillStyle=`hsl(${h+i*15} 60% ${30-i*8}%)`;g.beginPath();g.moveTo(0,H);for(let x=0;x<=w;x+=10)g.lineTo(x,300+i*45+Math.sin(x/40+t/(700-i*150)+i)*16);g.lineTo(w,H);g.fill()}}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function loop(t){if(!calm)feed.querySelectorAll('.clip').forEach(c=>{if(c.live&&c.item.h!=null)draw(c.querySelector('canvas'),c.item.h,t)});requestAnimationFrame(loop)})(0);
+function closeSheet(){sheet.id='sheet';sheet.hidden=true;sheet.textContent='';refill=null}
+function comments(id){
+ closeSheet();sheet.hidden=false;
+ const list=el('div','list'),f=el('form'),i=el('input');i.id='comment';i.placeholder='কমেন্ট লিখুন';i.maxLength=200;
+ const fill=()=>{list.textContent='';const c=commentList(id);if(!c.length)list.append(el('p','','এখনো কোনো কমেন্ট নেই।'));c.forEach(x=>{const d=el('div','cm'),body=el('div');body.append(el('strong','',x.name),el('div','',x.t));d.append(avatar(x.name,x.photo),body);list.append(d)})};
+ f.append(i,el('button','go','পাঠান'));f.onsubmit=e=>{e.preventDefault();const t=i.value.trim();if(!t)return;if(cloud){if(!needId())return;me.comments=[...arr(me.comments),{v:id,t,at:Date.now()}].slice(-300);write()}else{s(id).c.push(t);save()}i.value='';fill()};
+ sheet.append(Object.assign(el('button','','বন্ধ করুন ✕'),{onclick:closeSheet}),list,f);refill=fill;fill();
+}
+const store=m=>db.transaction('v',m).objectStore('v');
+const isMe=id=>!id||!!(me&&id===me.uid);
+function videosOf(id){return isMe(id)?[...shared().filter(v=>me&&v.owner===me.uid),...mine]:shared().filter(v=>v.owner===id)}
+function mark(){['home','following','friend'].forEach(n=>$('#'+n).toggleAttribute('aria-current',view===n));$('#me').toggleAttribute('aria-current',(view==='profile'||view==='list')&&isMe(pid))}
+const follows=p=>arr(p&&p.follows);
+const isFriend=id=>follows(me).includes(id)&&follows(people.find(p=>p.uid===id)).includes(me.uid);
+function toggleFollow(id){if(!needId())return;const f=follows(me);me.follows=f.includes(id)?f.filter(x=>x!==id):[...f,id];write();render(true)}
+function search(){
+ const t=$('#q').value.trim().toLowerCase(),box=$('#results');box.textContent='';box.hidden=!t;if(!t)return;
+ const done=()=>{box.hidden=true;$('#q').value='';$('#q').blur()};
+ people.filter(p=>String(p.name||'').toLowerCase().includes(t)).slice(0,20).forEach(p=>{const b=el('button');b.append(avatar(p.name,p.photo),el('span','',String(p.name)));b.onclick=()=>{done();openProfile(p.uid)};box.append(b)});
+ [...shared(),...mine,...demos].filter(v=>v.title.toLowerCase().includes(t)).slice(0,20).forEach(v=>{const b=el('button','','▶ '+v.title);b.onclick=()=>{done();view='home';pid=null;start=v.id;shown='';render()};box.append(b)});
+ if(!box.children.length)box.append(el('p','','কিছু পাওয়া যায়নি।'));
+}
+$('#q').oninput=search;
+$('#following').onclick=()=>{view='following';pid=null;render()};
+$('#friend').onclick=()=>{view='friend';pid=null;render()};
+function openProfile(id){view='profile';pid=isMe(id)?null:id;render()}
+function showProfile(keep){
+ const old=keep&&feed.querySelector('.prof'),top=old?old.scrollTop:0,own=isMe(pid),person=own?(cloud?me:state):people.find(p=>p.uid===pid)||{};
+ if(!keep)closeSheet();shown='';io&&io.disconnect();feed.textContent='';mark();
+ const box=el('div','prof'),name=String(person.name||''),vids=videosOf(pid);
+ const ava=okId(person.photo)?Object.assign(el('img','ava'),{src:person.photo,alt:'প্রোফাইল ছবি'}):el('div','ava',[...name][0]||'F');
+ const stats=el('div','stats');
+ const uid=own?(me&&me.uid):pid;
+ [['ভিডিও',vids.length],['ফলোয়ার',people.filter(p=>follows(p).includes(uid)).length],['ফলোয়িং',follows(person).length],['লাইক',vids.reduce((n,v)=>n+likeCount(v.id),0)]].forEach(([label,n])=>{const d=el('div');d.append(el('b','',bn(n)),el('span','',label));stats.append(d)});
+ box.append(ava,el('h2','',name||(own?'আইডি খোলা হয়নি':'নাম নেই')),el('p','',String(person.bio||'')),stats);
+ if(own&&!(me&&me.uid)){box.append(Object.assign(el('button','go','Google দিয়ে লগইন'),{onclick:login}))}
+ else if(own){const row=el('div','row');row.append(Object.assign(el('button','go','লগআউট / অন্য অ্যাকাউন্ট'),{onclick:()=>auth.signOut()}));row.append(Object.assign(el('button','go',name?'প্রোফাইল বদলান':'আইডি খুলুন'),{onclick:profile}));
+  if(name)row.append(Object.assign(el('button','go','ছবি দিন'),{onclick:()=>$('#photo').click()}));box.append(row)}
+ else if(cloud){const row=el('div','row');row.append(Object.assign(el('button','go',follows(me).includes(pid)?'ফলো করছেন ✓':'ফলো করুন'),{onclick:()=>toggleFollow(pid)}));box.append(row)}
+ const grid=el('div','grid');
+ vids.forEach(v=>{const b=el('button'),t=el('video');t.src=v.url+'#t=0.1';t.muted=true;t.playsInline=true;t.preload='metadata';b.setAttribute('aria-label',v.title);b.append(t);b.onclick=()=>{view='list';start=v.id;render()};grid.append(b)});
+ box.append(vids.length?grid:el('p','','এখনো কোনো ভিডিও নেই।'));feed.append(box);box.scrollTop=top;
+}
+const safe=location.hash==='#safe';
+let cfg={css:'',js:''},jsRan=false;
+function applyCode(){
+ let st=$('#custom');if(!st){st=el('style');st.id='custom';document.body.append(st)}
+ st.textContent=safe?'':String(cfg.css||'');
+ if(!safe&&!jsRan&&cfg.js){jsRan=true;const sc=el('script');sc.textContent='try{\n'+cfg.js+'\n}catch(e){console.error(e)}';document.body.append(sc)}
+}
+function adminPanel(){
+ closeSheet();sheet.hidden=false;sheet.id='panel';sheet.className='sheet';
+ const area=(id,label,val)=>{const l=el('label','',label),t=el('textarea');t.id=id;t.value=val;t.spellcheck=false;t.autocapitalize='off';l.append(t);return[l,t]};
+ const [l1,css]=area('css','CSS (রং, ডিজাইন)',cfg.css||''),[l2,js]=area('js','JavaScript (নতুন ফিচার)',cfg.js||'');
+ const put=async(c,j)=>{try{await cloud.doc('config/main').set({css:c,js:j});toast('সেভ হয়েছে, অ্যাপ নতুন করে খুলুন')}catch(e){toast('সেভ হয়নি')}};
+ const row=el('div','row');
+ row.append(Object.assign(el('button','go','সেভ'),{onclick:()=>put(css.value,js.value)}),Object.assign(el('button','go','সব কোড মুছুন'),{onclick:()=>{css.value='';js.value='';put('','')}}));
+ const vids=el('div','list');
+ shared().forEach(v=>{const d=el('div','row'),b=el('button','go','মুছুন');let sure=false;
+  b.onclick=async()=>{if(!sure){sure=true;b.textContent='নিশ্চিত?';return}
+   const who=people.find(p=>p.uid===v.owner);if(!who)return;const {uid,...data}=who;data.videos=arr(data.videos).filter(x=>x.id!==v.id);
+   try{await cloud.doc('users/'+uid).set(JSON.parse(JSON.stringify(data)));if(uid===me.uid)me.videos=data.videos;if(assets)await assets.delete(v.id).catch(()=>{});d.remove()}catch(e){toast('মোছা যায়নি')}};
+  d.append(el('span','',v.by+': '+v.title),b);vids.append(d)});
+ sheet.append(Object.assign(el('button','','বন্ধ করুন ✕'),{onclick:closeSheet}),el('p','','এই কোড সবার ফোনে চলবে। না বুঝে অন্যের দেওয়া কোড বসাবেন না।'),l1,l2,row,el('strong','','সবার ভিডিও'),vids);
+}
+$('#admin').onclick=()=>{if(cloud)adminPanel();else toast('লোড হচ্ছে…')};
+function avatar(name,photo){return okId(photo)?Object.assign(el('img','av'),{src:photo,alt:''}):el('span','av',[...String(name)][0]||'F')}
+function profile(){
+ if(!me||!me.uid){login();return}
+ closeSheet();sheet.hidden=false;
+ const name=(cloud?me.name:state.name)||'',f=el('form'),i=el('input');i.id='name';i.placeholder='আপনার নাম';i.maxLength=30;i.value=name;
+ const bio=el('input');bio.id='bio';bio.placeholder='নিজের সম্পর্কে (ঐচ্ছিক)';bio.maxLength=100;bio.value=(cloud?me.bio:state.bio)||'';f.style.flexDirection='column';
+ f.append(i,bio,el('button','go',name?'সেভ করুন':'আইডি খুলুন'));
+ f.onsubmit=e=>{e.preventDefault();const t=i.value.trim();if(!t)return;if(cloud){me.name=t;me.bio=bio.value.trim();write()}else{state.name=t;state.bio=bio.value.trim();save()}closeSheet();render(true);toast('আইডি সেভ হয়েছে')};
+ sheet.append(Object.assign(el('button','','বন্ধ করুন ✕'),{onclick:closeSheet}),el('p','',name?'আপনার আইডি: '+name:'নাম দিয়ে আপনার Fasus আইডি খুলুন।'),f,el('p','','আপনার নাম, ছবি, ভিডিও ও কমেন্ট সবাই দেখতে পাবে।'));
+}
+const blank=()=>({uid:null,name:'',bio:'',videos:[],likes:[],comments:[],follows:[]});
+const login=()=>{if(!auth){toast('config.js ঠিকভাবে বসানো হয়নি');return}const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});auth.signInWithPopup(g).catch(()=>toast('লগইন হয়নি। Chrome ব্রাউজারে খুলে আবার চেষ্টা করুন।'))};
+const needId=()=>{if(!me||!me.uid){login();return false}if(me.name)return true;profile();return false};
+function remove(item){if(item.owner){me.videos=arr(me.videos).filter(v=>v.id!==item.id);write();chain=chain.then(()=>assets&&assets.delete(item.id)).catch(()=>{});render();return}try{db&&store('readwrite').delete(item.id)}catch(e){}URL.revokeObjectURL(item.url);mine=mine.filter(x=>x!==item);delete state[item.id];save();render()}
+$('#file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!needId())return;
+ if(file.size>100*1024*1024){toast('ভিডিও ১০০ MB-এর ছোট হতে হবে');return}
+ toast('আপলোড হচ্ছে…');
+ try{const up=await assets.upload(file,'video');me.videos=[...arr(me.videos),{id:up.id,title:file.name.replace(/\.[^.]+$/,'').slice(0,80),at:Date.now()}];write();view='home';render();await chain;toast('আপলোড হয়েছে')}
+ catch(x){toast('আপলোড হয়নি, আবার চেষ্টা করুন')}};
+$('#add').onclick=()=>{if(needId())$('#file').click()};
+$('#home').onclick=()=>{view='home';pid=null;render()};
+$('#me').onclick=()=>openProfile(null);
+$('#photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!assets||!me)return;
+ toast('ছবি আপলোড হচ্ছে…');
+ try{const up=await assets.upload(f,'image'),old=me.photo;me.photo=up.id;write();render(true);await chain;if(okId(old))assets.delete(old).catch(()=>{});toast('ছবি বদলেছে')}
+ catch(x){toast('ছবি আপলোড হয়নি, JPG বা PNG দিন')}};
+render();
+let auth=null;
+try{
+ firebase.initializeApp(FIREBASE_CONFIG);
+ auth=firebase.auth();const fs=firebase.firestore();
+ const d={doc:p=>{const ref=fs.doc(p);return{set:v=>ref.set(v),onSnapshot:(ok,no)=>ref.onSnapshot(x=>ok({exists:x.exists,data:()=>x.data()}),no)}}};
+ assets={delete:async()=>{},upload:async(file,kind)=>{const f=new FormData();f.append('file',file);f.append('upload_preset',CLOUDINARY_PRESET);
+  const res=await fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD+'/'+kind+'/upload',{method:'POST',body:f});if(!res.ok)throw new Error('upload');return{id:(await res.json()).secure_url}}};
+ cloud=d;me=blank();
+ let user=null,made=false;
+ function sync(){
+  const own=user&&people.find(p=>p.uid===user.uid);
+  me=user?{...blank(),...(own?JSON.parse(JSON.stringify(own)):{}),uid:user.uid}:blank();
+  $('#admin').hidden=!(user&&user.emailVerified&&user.email===ADMIN_EMAIL);
+  if(user&&ready&&!own&&!made){made=true;me.name=String(user.displayName||'').slice(0,30);me.photo=user.photoURL||'';write()}
+  render(true);
+ }
+ fs.collection('users').onSnapshot({includeMetadataChanges:true},q=>{
+  if(!ready&&q.metadata.fromCache)return;
+  ready=true;people=q.docs.map(x=>({...x.data(),uid:x.id}));sync();
+ },()=>toast('ডেটা লোড হয়নি। Firestore Rules দেখুন।'));
+ auth.onAuthStateChanged(u=>{user=u;made=false;closeSheet();sync()});
+ d.doc('config/main').onSnapshot(x=>{cfg=x.exists?x.data():{css:'',js:''};applyCode()},()=>{});
+}catch(e){toast('config.js ঠিকভাবে বসানো হয়নি')}
+</script>
+</body></html>
